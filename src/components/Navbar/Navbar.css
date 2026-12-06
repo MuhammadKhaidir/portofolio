@@ -1,3 +1,5 @@
+/* Navbar selalu punya latar gelap + blur, jadi teksnya tetap kebaca di atas
+   hero hitam, latar krem, maupun gambar karakter (gak perlu text-stroke). */
 .navbar {
   position: fixed;
   top: 0;
@@ -8,20 +10,19 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 24px;
+  background: rgba(0, 0, 0, 0.82);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
   border-bottom: 1px solid #222;
   z-index: 1000;
 }
 
-.navbar-logo,
-.navbar-links a,
-.navbar-button {
-  -webkit-text-stroke: 0.5px rgba(0, 0, 0, 0.75);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-}
-
 .navbar-logo {
+  color: #fff;
   font-size: 20px;
   font-weight: 800;
+  letter-spacing: 0.02em;
 }
 
 .navbar-links {
@@ -30,30 +31,120 @@
 }
 
 .navbar-links a {
-  color: #888;
+  position: relative;
+  padding: 8px 0;
+  color: #a3a3a3;
   font-size: 13px;
-  transition: 0.3s;
+  transition: color 0.25s ease;
 }
 
-.navbar-links a:hover {
-  color: white;
+.navbar-links a:hover,
+.navbar-links a[aria-current='page'] {
+  color: #fff;
+}
+
+.navbar-links a[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: #fff;
 }
 
 .navbar-button {
   padding: 10px 18px;
-  border: 1px solid #444;
+  border: 1px solid #555;
+  color: #fff;
   font-size: 12px;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
 }
 
 .navbar-button:hover {
-  background: white;
-  color: black;
-  -webkit-text-stroke: 0;
-  text-shadow: none;
+  background: #fff;
+  color: #000;
+}
+
+.navbar a:focus-visible,
+.navbar-toggle:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+.navbar-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 40px;
+  height: 40px;
+  padding: 0 9px;
+  background: transparent;
+  border: 1px solid #444;
+  cursor: pointer;
+}
+
+.navbar-toggle span {
+  display: block;
+  height: 2px;
+  background: #fff;
+  transition:
+    transform 0.25s ease,
+    opacity 0.2s ease;
+}
+
+.navbar.is-open .navbar-toggle span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.navbar.is-open .navbar-toggle span:nth-child(2) {
+  opacity: 0;
+}
+
+.navbar.is-open .navbar-toggle span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
 }
 
 @media (max-width: 800px) {
+  .navbar {
+    padding: 0 5%;
+  }
+
+  .navbar-button {
+    display: none;
+  }
+
+  .navbar-toggle {
+    display: flex;
+  }
+
   .navbar-links {
+    display: none;
+    position: absolute;
+    top: 80px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    padding: 4px 5% 16px;
+    background: #000;
+    border-bottom: 1px solid #222;
+  }
+
+  .navbar.is-open .navbar-links {
+    display: flex;
+  }
+
+  .navbar-links a {
+    padding: 15px 0;
+    font-size: 15px;
+    border-bottom: 1px solid #1a1a1a;
+  }
+
+  .navbar-links a[aria-current='page']::after {
     display: none;
   }
 }

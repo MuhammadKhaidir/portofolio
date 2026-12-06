@@ -1,0 +1,67 @@
+.home-links {
+  padding: 120px 7% 140px;
+  background: #ece7dc; /* sama dengan .hero-reveal__next */
+  color: #2b2721;
+  font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+}
+
+.home-links h2 {
+  margin: 0 0 56px;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(32px, 4vw, 56px);
+  line-height: 1.05;
+}
+
+.home-links-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid rgba(43, 39, 33, 0.2);
+}
+
+.home-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10%;
+  align-items: baseline;
+  padding: 28px 0;
+  border-top: 1px solid rgba(43, 39, 33, 0.2);
+  color: inherit;
+}
+
+.home-link-title {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: clamp(30px, 3.4vw, 48px);
+  line-height: 1.1;
+}
+
+.home-link-desc {
+  max-width: 460px;
+  color: rgba(43, 39, 33, 0.78);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.home-link:hover .home-link-title,
+.home-link:focus-visible .home-link-title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 8px;
+}
+
+.home-link:focus-visible {
+  outline: 2px solid #2b2721;
+  outline-offset: 4px;
+}
+
+@media (max-width: 800px) {
+  .home-links {
+    padding: 80px 5% 100px;
+  }
+
+  .home-link {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}

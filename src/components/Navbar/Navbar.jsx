@@ -1,24 +1,47 @@
+import { useState } from 'react'
 import './Navbar.css'
+import { ROUTES, useRoute } from '../../router'
 
 function Navbar() {
+  const path = useRoute()
+  const [open, setOpen] = useState(false)
+  const close = () => setOpen(false)
+
   return (
-    <nav className="navbar">
-      <a href="#home" className="navbar-logo">
+    <nav className={`navbar${open ? ' is-open' : ''}`} aria-label="Navigasi utama">
+      <a href="#/" className="navbar-logo" onClick={close}>
         KHAIDIR.
       </a>
 
-      <div className="navbar-links">
-        <a href="#home">Home</a>
-        <a href="#about">About</a>
-        <a href="#skills">Skills</a>
-        <a href="#projects">Projects</a>
-        <a href="#experience">Experience</a>
-        <a href="#contact">Contact</a>
+      <div className="navbar-links" id="navbar-links">
+        {ROUTES.map((route) => (
+          <a
+            key={route.path}
+            href={`#${route.path}`}
+            aria-current={route.path === path ? 'page' : undefined}
+            onClick={close}
+          >
+            {route.label}
+          </a>
+        ))}
       </div>
 
-      <a href="#contact" className="navbar-button">
+      <a href="#/contact" className="navbar-button" onClick={close}>
         Let's Talk
       </a>
+
+      <button
+        type="button"
+        className="navbar-toggle"
+        aria-expanded={open}
+        aria-controls="navbar-links"
+        aria-label={open ? 'Tutup menu' : 'Buka menu'}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span />
+        <span />
+        <span />
+      </button>
     </nav>
   )
 }

@@ -422,10 +422,16 @@
   z-index: 3;
   font-family: 'Space Grotesk', sans-serif;
   font-weight: 600; /* FIX: dari 6000 (invalid) jadi 600 */
-  font-size: clamp(5rem, 2.4vw, 1.4rem); /* FIX: urutan min < max dibenerin */
+  font-size: clamp(2rem, 4.2vw, 5rem); /* fluid: gak nabrak sisi lawan di layar sedang */
   line-height: 1.25;
   letter-spacing: 0.02em;
-  color: #000000;
+  /* Warna teks = warna latar krem (#ece7dc) + blend "difference":
+     - di atas latar krem  -> hasilnya hitam pekat
+     - di atas celana/sepatu hitam -> hasilnya putih (krem terang)
+     - di atas kemeja krem -> hitam lagi
+     Jadi tulisan otomatis hitam/putih mengikuti apa yang ada di belakangnya. */
+  color: #ece7dc;
+  mix-blend-mode: difference;
   pointer-events: none;
   will-change: opacity, transform;
 }
