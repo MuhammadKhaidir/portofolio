@@ -1,0 +1,158 @@
+.create .section-title h2 {
+  color: #fff;
+}
+
+.create-intro {
+  max-width: 640px;
+  margin: -40px 0 50px;
+  color: #aaa;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.create-form {
+  max-width: 860px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.create fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.create legend {
+  width: 100%;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #292929;
+  color: #fff;
+  font-size: 18px;
+}
+
+.create-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.create-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.create-field.is-wide {
+  grid-column: 1 / -1;
+}
+
+.create-label {
+  color: #bbb;
+  font-size: 13px;
+}
+
+.create-hint {
+  color: #888;
+  font-size: 12px;
+}
+
+.create input,
+.create textarea {
+  width: 100%;
+  padding: 12px 14px;
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 0;
+  color: #f5f5f5;
+  font: inherit;
+  font-size: 14px;
+}
+
+.create textarea {
+  resize: vertical;
+}
+
+.create input[type='file'] {
+  padding: 10px;
+  color: #bbb;
+}
+
+.create input:focus-visible,
+.create textarea:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  border-color: #777;
+}
+
+.create-row {
+  margin-bottom: 20px;
+  padding: 20px;
+  border: 1px solid #292929;
+}
+
+.create-btn,
+.create-remove {
+  background: transparent;
+  border: 1px solid #444;
+  color: #ddd;
+  font: inherit;
+  font-size: 13px;
+  padding: 10px 18px;
+  cursor: pointer;
+  transition:
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.create-btn:hover:not(:disabled),
+.create-remove:hover {
+  border-color: #aaa;
+  color: #fff;
+}
+
+.create-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.create-remove {
+  margin-top: 14px;
+  padding: 8px 14px;
+  font-size: 12px;
+}
+
+.create-btn:focus-visible,
+.create-remove:focus-visible,
+.create-submit:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.create-submit {
+  padding: 16px 32px;
+  background: #fff;
+  border: 1px solid #fff;
+  color: #000;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+}
+
+.create-submit:hover {
+  background: #ddd;
+}
+
+@media (max-width: 700px) {
+  .create-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .create-intro {
+    margin-top: -20px;
+  }
+}

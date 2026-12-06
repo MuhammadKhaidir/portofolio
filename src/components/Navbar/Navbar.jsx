@@ -1,16 +1,18 @@
 import { useState } from 'react'
 import './Navbar.css'
 import { ROUTES, useRoute } from '../../router'
+import { useProfile } from '../../profile/profileContext'
 
 function Navbar() {
   const path = useRoute()
+  const { profile } = useProfile()
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
 
   return (
     <nav className={`navbar${open ? ' is-open' : ''}`} aria-label="Navigasi utama">
       <a href="#/" className="navbar-logo" onClick={close}>
-        KHAIDIR.
+        {profile.name.toUpperCase()}.
       </a>
 
       <div className="navbar-links" id="navbar-links">

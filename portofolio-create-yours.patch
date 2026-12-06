@@ -1,0 +1,1469 @@
+diff --git a/src/App.css b/src/App.css
+index 8547a4b..ada77c3 100644
+--- a/src/App.css
++++ b/src/App.css
+@@ -90,3 +90,15 @@ main {
+     padding-bottom: 80px;
+   }
+ }
++
++.section-empty {
++  margin: 0;
++  color: inherit;
++  opacity: 0.6;
++  font-size: 14px;
++}
++
++/* ruang buat banner "pratinjau sementara" di pojok bawah */
++body:has(.preview-banner) .footer {
++  padding-bottom: 70px;
++}
+diff --git a/src/App.jsx b/src/App.jsx
+index f7ce9f3..7b1ed66 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -7,29 +7,41 @@ import Skills from './components/Skills/Skills'
+ import Projects from './components/Projects/Projects'
+ import Experience from './components/Experience/Experience'
+ import Contact from './components/Contact/Contact'
++import Create from './components/Create/Create'
++import CustomHero from './components/Home/CustomHero'
++import PreviewBanner from './components/PreviewBanner/PreviewBanner'
++import { ProfileProvider } from './profile/ProfileProvider'
++import { useProfile } from './profile/profileContext'
+ import Footer from './components/Footer/Footer'
+ import { ROUTES, useRoute } from './router'
+ 
+ import './App.css'
+ 
+-const PAGES = {
+-  '/': () => (
++function Home() {
++  const { profile } = useProfile()
++
++  return (
+     <>
+-      <Hero />
++      {profile.isCustom ? <CustomHero /> : <Hero />}
+       <HomeLinks />
+     </>
+-  ),
++  )
++}
++
++const PAGES = {
++  '/': Home,
+   '/about': About,
+   '/skills': Skills,
+   '/projects': Projects,
+   '/experience': Experience,
+   '/contact': Contact,
++  '/create': Create,
+ }
+ 
+-const SITE_TITLE = 'portfolio khaidir'
+-
+-function App() {
++function Site() {
+   const path = useRoute()
++  const { profile } = useProfile()
++  const siteTitle = `portfolio ${profile.name.toLowerCase()}`
+   const Page = PAGES[path]
+   const slug = path === '/' ? 'home' : path.slice(1)
+ 
+@@ -37,8 +49,8 @@ function App() {
+   useEffect(() => {
+     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+     const route = ROUTES.find((r) => r.path === path)
+-    document.title = path === '/' ? SITE_TITLE : `${route.label} | ${SITE_TITLE}`
+-  }, [path])
++    document.title = path === '/' ? siteTitle : `${route.label} | ${siteTitle}`
++  }, [path, siteTitle])
+ 
+   return (
+     <>
+@@ -47,8 +59,17 @@ function App() {
+         <Page />
+       </main>
+       <Footer />
++      <PreviewBanner />
+     </>
+   )
+ }
+ 
++function App() {
++  return (
++    <ProfileProvider>
++      <Site />
++    </ProfileProvider>
++  )
++}
++
+ export default App
+diff --git a/src/components/About/About.css b/src/components/About/About.css
+index 411b6ac..8ff427b 100644
+--- a/src/components/About/About.css
++++ b/src/components/About/About.css
+@@ -62,4 +62,9 @@
+     grid-template-columns: 1fr;
+     gap: 40px;
+   }
+-}
+\ No newline at end of file
++}
++/* headline boleh multi-baris lewat "\n" (data asli & input pengunjung) */
++.about-content h3 {
++  white-space: pre-line;
++  overflow-wrap: anywhere;
++}
+diff --git a/src/components/About/About.jsx b/src/components/About/About.jsx
+index 03fb0ed..de42109 100644
+--- a/src/components/About/About.jsx
++++ b/src/components/About/About.jsx
+@@ -1,6 +1,10 @@
+ import './About.css'
++import { useProfile } from '../../profile/profileContext'
+ 
+ function About() {
++  const { profile } = useProfile()
++  const { headline, paragraphs } = profile.about
++
+   return (
+     <section id="about" className="about section">
+       <div className="section-title">
+@@ -9,26 +13,16 @@ function About() {
+       </div>
+ 
+       <div className="about-content">
+-        <h3>
+-          I build digital
+-          <br />
+-          experiences.
+-        </h3>
++        <h3>{headline}</h3>
+ 
+         <div className="about-text">
+-          <p>
+-            I'm a student of Informatics Management who enjoys building
+-            websites, applications, and interactive digital experiences.
+-          </p>
+-
+-          <p>
+-            I'm currently focusing on game development, web development, backend systems,
+-            and building projects to improve my technical skills.
+-          </p>
++          {paragraphs.map((text, i) => (
++            <p key={i}>{text}</p>
++          ))}
+         </div>
+       </div>
+     </section>
+   )
+ }
+ 
+-export default About
+\ No newline at end of file
++export default About
+diff --git a/src/components/Contact/Contact.css b/src/components/Contact/Contact.css
+index f71677c..aa00188 100644
+--- a/src/components/Contact/Contact.css
++++ b/src/components/Contact/Contact.css
+@@ -32,4 +32,8 @@
+   color: white;
+   padding: 18px 30px;
+   font-size: 13px;
+-}
+\ No newline at end of file
++}
++.contact .contact-empty {
++  color: #777;
++  font-size: 13px;
++}
+diff --git a/src/components/Contact/Contact.jsx b/src/components/Contact/Contact.jsx
+index a2f423b..c6603e1 100644
+--- a/src/components/Contact/Contact.jsx
++++ b/src/components/Contact/Contact.jsx
+@@ -1,6 +1,10 @@
+ import './Contact.css'
++import { useProfile } from '../../profile/profileContext'
+ 
+ function Contact() {
++  const { profile } = useProfile()
++  const { email } = profile.contact
++
+   return (
+     <section id="contact" className="contact">
+       <p>HAVE A PROJECT IN MIND?</p>
+@@ -11,11 +15,13 @@ function Contact() {
+         <span>together.</span>
+       </h2>
+ 
+-      <a href="mailto:your@email.com">
+-        Get In Touch ↗
+-      </a>
++      {email ? (
++        <a href={`mailto:${email}`}>Get In Touch ↗</a>
++      ) : (
++        <span className="contact-empty">Kontak belum diisi.</span>
++      )}
+     </section>
+   )
+ }
+ 
+-export default Contact
+\ No newline at end of file
++export default Contact
+diff --git a/src/components/Create/Create.css b/src/components/Create/Create.css
+new file mode 100644
+index 0000000..91cb448
+--- /dev/null
++++ b/src/components/Create/Create.css
+@@ -0,0 +1,158 @@
++.create .section-title h2 {
++  color: #fff;
++}
++
++.create-intro {
++  max-width: 640px;
++  margin: -40px 0 50px;
++  color: #aaa;
++  font-size: 15px;
++  line-height: 1.7;
++}
++
++.create-form {
++  max-width: 860px;
++  display: flex;
++  flex-direction: column;
++  gap: 40px;
++}
++
++.create fieldset {
++  margin: 0;
++  padding: 0;
++  border: none;
++}
++
++.create legend {
++  width: 100%;
++  margin-bottom: 20px;
++  padding-bottom: 12px;
++  border-bottom: 1px solid #292929;
++  color: #fff;
++  font-size: 18px;
++}
++
++.create-grid {
++  display: grid;
++  grid-template-columns: 1fr 1fr;
++  gap: 18px;
++}
++
++.create-field {
++  display: flex;
++  flex-direction: column;
++  gap: 8px;
++  min-width: 0;
++}
++
++.create-field.is-wide {
++  grid-column: 1 / -1;
++}
++
++.create-label {
++  color: #bbb;
++  font-size: 13px;
++}
++
++.create-hint {
++  color: #888;
++  font-size: 12px;
++}
++
++.create input,
++.create textarea {
++  width: 100%;
++  padding: 12px 14px;
++  background: #111;
++  border: 1px solid #333;
++  border-radius: 0;
++  color: #f5f5f5;
++  font: inherit;
++  font-size: 14px;
++}
++
++.create textarea {
++  resize: vertical;
++}
++
++.create input[type='file'] {
++  padding: 10px;
++  color: #bbb;
++}
++
++.create input:focus-visible,
++.create textarea:focus-visible {
++  outline: 2px solid #fff;
++  outline-offset: 2px;
++  border-color: #777;
++}
++
++.create-row {
++  margin-bottom: 20px;
++  padding: 20px;
++  border: 1px solid #292929;
++}
++
++.create-btn,
++.create-remove {
++  background: transparent;
++  border: 1px solid #444;
++  color: #ddd;
++  font: inherit;
++  font-size: 13px;
++  padding: 10px 18px;
++  cursor: pointer;
++  transition:
++    border-color 0.25s ease,
++    color 0.25s ease;
++}
++
++.create-btn:hover:not(:disabled),
++.create-remove:hover {
++  border-color: #aaa;
++  color: #fff;
++}
++
++.create-btn:disabled {
++  opacity: 0.4;
++  cursor: not-allowed;
++}
++
++.create-remove {
++  margin-top: 14px;
++  padding: 8px 14px;
++  font-size: 12px;
++}
++
++.create-btn:focus-visible,
++.create-remove:focus-visible,
++.create-submit:focus-visible {
++  outline: 2px solid #fff;
++  outline-offset: 3px;
++}
++
++.create-submit {
++  padding: 16px 32px;
++  background: #fff;
++  border: 1px solid #fff;
++  color: #000;
++  font: inherit;
++  font-size: 14px;
++  font-weight: 600;
++  cursor: pointer;
++  transition: background-color 0.25s ease;
++}
++
++.create-submit:hover {
++  background: #ddd;
++}
++
++@media (max-width: 700px) {
++  .create-grid {
++    grid-template-columns: 1fr;
++  }
++
++  .create-intro {
++    margin-top: -20px;
++  }
++}
+diff --git a/src/components/Create/Create.jsx b/src/components/Create/Create.jsx
+new file mode 100644
+index 0000000..9742eb1
+--- /dev/null
++++ b/src/components/Create/Create.jsx
+@@ -0,0 +1,268 @@
++import './Create.css'
++import { useProfile } from '../../profile/profileContext'
++import { emptyExperience, emptyProject, emptySkill } from '../../profile/draft'
++
++const MAX_ROWS = 6
++
++function Field({ label, hint, wide, children }) {
++  return (
++    <label className={`create-field${wide ? ' is-wide' : ''}`}>
++      <span className="create-label">{label}</span>
++      {children}
++      {hint && <span className="create-hint">{hint}</span>}
++    </label>
++  )
++}
++
++function Create() {
++  const { draft, setDraft, applyDraft, profile } = useProfile()
++
++  const setField = (key, value) => setDraft((d) => ({ ...d, [key]: value }))
++  const setRow = (key, index, field, value) =>
++    setDraft((d) => ({
++      ...d,
++      [key]: d[key].map((row, i) => (i === index ? { ...row, [field]: value } : row)),
++    }))
++  const addRow = (key, make) =>
++    setDraft((d) => (d[key].length >= MAX_ROWS ? d : { ...d, [key]: [...d[key], make()] }))
++  const removeRow = (key, index) =>
++    setDraft((d) => ({ ...d, [key]: d[key].filter((_, i) => i !== index) }))
++
++  const onSubmit = (e) => {
++    e.preventDefault()
++    if (!draft.name.trim()) return
++    applyDraft(draft)
++    window.location.hash = '#/'
++  }
++
++  const rowActions = (key, make, label) => (
++    <button
++      type="button"
++      className="create-btn"
++      disabled={draft[key].length >= MAX_ROWS}
++      onClick={() => addRow(key, make)}
++    >
++      + Tambah {label}
++    </button>
++  )
++
++  return (
++    <section id="create" className="create section">
++      <div className="section-title">
++        <span>05</span>
++        <h2>Create Yours</h2>
++      </div>
++
++      <p className="create-intro">
++        Isi data kamu, lalu website ini berubah jadi portofolio kamu. Datanya hanya ada di browser
++        ini dan sementara: kalau halaman di-refresh atau ditutup, semuanya balik ke portofolio asli.
++      </p>
++
++      <form className="create-form" onSubmit={onSubmit}>
++        <fieldset>
++          <legend>Profil</legend>
++          <div className="create-grid">
++            <Field label="Nama *">
++              <input
++                required
++                maxLength={40}
++                value={draft.name}
++                onChange={(e) => setField('name', e.target.value)}
++              />
++            </Field>
++            <Field label="Peran / tagline">
++              <input
++                maxLength={80}
++                placeholder="Mis. Frontend Developer"
++                value={draft.role}
++                onChange={(e) => setField('role', e.target.value)}
++              />
++            </Field>
++            <Field label="Foto (opsional)" hint="Tidak diunggah ke mana-mana, hanya dipakai di browser ini." wide>
++              <input
++                type="file"
++                accept="image/*"
++                onChange={(e) => setField('photoFile', e.target.files?.[0] ?? null)}
++              />
++            </Field>
++          </div>
++        </fieldset>
++
++        <fieldset>
++          <legend>About</legend>
++          <div className="create-grid">
++            <Field label="Judul" hint="Kosong = “Hi, I'm {nama}.”" wide>
++              <input
++                maxLength={80}
++                value={draft.headline}
++                onChange={(e) => setField('headline', e.target.value)}
++              />
++            </Field>
++            <Field label="Paragraf 1" wide>
++              <textarea
++                rows={3}
++                maxLength={400}
++                value={draft.about1}
++                onChange={(e) => setField('about1', e.target.value)}
++              />
++            </Field>
++            <Field label="Paragraf 2" wide>
++              <textarea
++                rows={3}
++                maxLength={400}
++                value={draft.about2}
++                onChange={(e) => setField('about2', e.target.value)}
++              />
++            </Field>
++          </div>
++        </fieldset>
++
++        <fieldset>
++          <legend>Skills</legend>
++          {draft.skills.map((skill, i) => (
++            <div className="create-row" key={i}>
++              <div className="create-grid">
++                <Field label="Kategori">
++                  <input
++                    maxLength={30}
++                    placeholder="Mis. Frontend"
++                    value={skill.title}
++                    onChange={(e) => setRow('skills', i, 'title', e.target.value)}
++                  />
++                </Field>
++                <Field label="Skill" hint="Pisahkan dengan koma.">
++                  <input
++                    placeholder="HTML, CSS, React"
++                    value={skill.tags}
++                    onChange={(e) => setRow('skills', i, 'tags', e.target.value)}
++                  />
++                </Field>
++              </div>
++              <button type="button" className="create-remove" onClick={() => removeRow('skills', i)}>
++                Hapus
++              </button>
++            </div>
++          ))}
++          {rowActions('skills', emptySkill, 'kategori')}
++        </fieldset>
++
++        <fieldset>
++          <legend>Projects</legend>
++          {draft.projects.map((project, i) => (
++            <div className="create-row" key={i}>
++              <div className="create-grid">
++                <Field label="Nama project">
++                  <input
++                    maxLength={50}
++                    value={project.title}
++                    onChange={(e) => setRow('projects', i, 'title', e.target.value)}
++                  />
++                </Field>
++                <Field label="Teknologi" hint="Pisahkan dengan koma.">
++                  <input
++                    value={project.tags}
++                    onChange={(e) => setRow('projects', i, 'tags', e.target.value)}
++                  />
++                </Field>
++                <Field label="Deskripsi" wide>
++                  <textarea
++                    rows={2}
++                    maxLength={200}
++                    value={project.description}
++                    onChange={(e) => setRow('projects', i, 'description', e.target.value)}
++                  />
++                </Field>
++              </div>
++              <button type="button" className="create-remove" onClick={() => removeRow('projects', i)}>
++                Hapus
++              </button>
++            </div>
++          ))}
++          {rowActions('projects', emptyProject, 'project')}
++        </fieldset>
++
++        <fieldset>
++          <legend>Experience</legend>
++          {draft.experience.map((item, i) => (
++            <div className="create-row" key={i}>
++              <div className="create-grid">
++                <Field label="Tahun">
++                  <input
++                    maxLength={30}
++                    placeholder="2024 - Sekarang"
++                    value={item.date}
++                    onChange={(e) => setRow('experience', i, 'date', e.target.value)}
++                  />
++                </Field>
++                <Field label="Judul">
++                  <input
++                    maxLength={40}
++                    placeholder="Internship"
++                    value={item.title}
++                    onChange={(e) => setRow('experience', i, 'title', e.target.value)}
++                  />
++                </Field>
++                <Field label="Instansi / organisasi" wide>
++                  <input
++                    maxLength={80}
++                    value={item.company}
++                    onChange={(e) => setRow('experience', i, 'company', e.target.value)}
++                  />
++                </Field>
++                <Field label="Deskripsi" wide>
++                  <textarea
++                    rows={2}
++                    maxLength={300}
++                    value={item.description}
++                    onChange={(e) => setRow('experience', i, 'description', e.target.value)}
++                  />
++                </Field>
++              </div>
++              <button type="button" className="create-remove" onClick={() => removeRow('experience', i)}>
++                Hapus
++              </button>
++            </div>
++          ))}
++          {rowActions('experience', emptyExperience, 'pengalaman')}
++        </fieldset>
++
++        <fieldset>
++          <legend>Kontak</legend>
++          <div className="create-grid">
++            <Field label="Email" wide>
++              <input
++                type="email"
++                value={draft.email}
++                onChange={(e) => setField('email', e.target.value)}
++              />
++            </Field>
++            <Field label="GitHub" hint="Username atau URL.">
++              <input value={draft.github} onChange={(e) => setField('github', e.target.value)} />
++            </Field>
++            <Field label="LinkedIn" hint="Username atau URL.">
++              <input value={draft.linkedin} onChange={(e) => setField('linkedin', e.target.value)} />
++            </Field>
++            <Field label="Instagram" hint="Username atau URL.">
++              <input value={draft.instagram} onChange={(e) => setField('instagram', e.target.value)} />
++            </Field>
++            <Field label="WhatsApp" hint="Nomor, mis. 62812xxxx.">
++              <input
++                inputMode="tel"
++                value={draft.whatsapp}
++                onChange={(e) => setField('whatsapp', e.target.value)}
++              />
++            </Field>
++          </div>
++        </fieldset>
++
++        <div className="create-actions">
++          <button type="submit" className="create-submit">
++            {profile.isCustom ? 'Perbarui website' : 'Jadikan website saya'}
++          </button>
++        </div>
++      </form>
++    </section>
++  )
++}
++
++export default Create
+diff --git a/src/components/EmptySection.jsx b/src/components/EmptySection.jsx
+new file mode 100644
+index 0000000..53f804c
+--- /dev/null
++++ b/src/components/EmptySection.jsx
+@@ -0,0 +1,14 @@
++// Dipakai section yang datanya kosong (mis. pengunjung gak isi project).
++function EmptySection({ id, className, number, title }) {
++  return (
++    <section id={id} className={className}>
++      <div className="section-title">
++        <span>{number}</span>
++        <h2>{title}</h2>
++      </div>
++      <p className="section-empty">Belum diisi.</p>
++    </section>
++  )
++}
++
++export default EmptySection
+diff --git a/src/components/Experience/Experience.jsx b/src/components/Experience/Experience.jsx
+index a3c20da..6785754 100644
+--- a/src/components/Experience/Experience.jsx
++++ b/src/components/Experience/Experience.jsx
+@@ -1,10 +1,7 @@
+ import { useState, useEffect, useCallback } from 'react'
+ import './Experience.css'
+-import coreEditorImg from '../../assets/CoreEditor.jpeg'
+-import gdgImg from '../../assets/GDG.png'
+-import ptspImg from '../../assets/PTSP.jpeg'
+-import rriImg from '../../assets/RRI.jpeg'
+-import bemImg from '../../assets/BEM.jpeg'
++import EmptySection from '../EmptySection'
++import { useProfile } from '../../profile/profileContext'
+ 
+ function ExperienceItem({ date, title, company, description, image, imageAlt, rotated, onOpenLightbox }) {
+   const [isOpen, setIsOpen] = useState(false)
+@@ -49,6 +46,8 @@ function ExperienceItem({ date, title, company, description, image, imageAlt, ro
+ }
+ 
+ function Experience() {
++  const { profile } = useProfile()
++  const experience = profile.experience
+   const [lightbox, setLightbox] = useState(null) // { src, alt, rotated }
+ 
+   const openLightbox = useCallback((src, alt, rotated) => {
+@@ -75,6 +74,10 @@ function Experience() {
+     }
+   }, [lightbox, closeLightbox])
+ 
++  if (experience.length === 0) {
++    return <EmptySection id="experience" className="experience section" number="04" title="Experience" />
++  }
++
+   return (
+     <section id="experience" className="experience section">
+       <div className="section-title">
+@@ -82,63 +85,9 @@ function Experience() {
+         <h2>Experience</h2>
+       </div>
+ 
+-      <ExperienceItem
+-        date="2025 - Present"
+-        title="Development"
+-        company="2D RPG Indie Game Developer"
+-        description="Developing a 2D pixel-art RPG game using Java, focusing on gameplay systems, player mechanics, combat, NPC interactions, world exploration, inventory, save systems, and enemy behavior."
+-      />
+-
+-      <ExperienceItem
+-        date="2026 - Present"
+-        title="Organization"
+-        company="BEM KM Fasilkom Unsri"
+-        description="As a staff of Academic division"
+-        image={bemImg}
+-        imageAlt="BEM KM Fasilkom Unsri"
+-        rotated
+-        onOpenLightbox={openLightbox}
+-      />
+-
+-      <ExperienceItem
+-        date="2026"
+-        title="Internship"
+-        company="DPMPTSP Kota Palembang"
+-        description="Worked on information technology and web-related activities during internship."
+-        image={ptspImg}
+-        imageAlt="DPMPTSP Kota Palembang"
+-        onOpenLightbox={openLightbox}
+-      />
+-
+-      <ExperienceItem
+-        date="2025"
+-        title="Community"
+-        company="GDGoC Unsri"
+-        description="As a member of public relation(out)"
+-        image={gdgImg}
+-        imageAlt="GDGoC Unsri"
+-        onOpenLightbox={openLightbox}
+-      />
+-
+-      <ExperienceItem
+-        date="2023"
+-        title="Internship"
+-        company="Radio Republik Indonesia (RRI)"
+-        description="Contributed to the development and maintenance of digital systems, assisted with technical tasks, and gained practical experience in applying software development skills within a professional environment."
+-        image={rriImg}
+-        imageAlt="Radio Republik Indonesia"
+-        onOpenLightbox={openLightbox}
+-      />
+-
+-      <ExperienceItem
+-        date="2022-2023"
+-        title="Organization"
+-        company="Core Editor SMKN1 Palembang"
+-        description="Edit a lot of videos by using Adobe premiere pro."
+-        image={coreEditorImg}
+-        imageAlt="Core Editor SMKN1 Palembang"
+-        onOpenLightbox={openLightbox}
+-      />
++      {experience.map((item, i) => (
++        <ExperienceItem key={i} {...item} onOpenLightbox={openLightbox} />
++      ))}
+ 
+       {lightbox && (
+         <div
+diff --git a/src/components/Footer/Footer.jsx b/src/components/Footer/Footer.jsx
+index da004a5..41e068e 100644
+--- a/src/components/Footer/Footer.jsx
++++ b/src/components/Footer/Footer.jsx
+@@ -1,30 +1,46 @@
+ import './Footer.css'
++import { useProfile } from '../../profile/profileContext'
++
++const SOCIALS = [
++  { key: 'github', label: 'GitHub', icon: 'github' },
++  { key: 'linkedin', label: 'LinkedIn', icon: 'linkedin' },
++  { key: 'instagram', label: 'Instagram', icon: 'instagram' },
++  { key: 'whatsapp', label: 'WhatsApp', icon: 'whatsapp' },
++]
+ 
+ function Footer() {
++  const { profile } = useProfile()
++
+   return (
+     <footer className="footer">
+-      <p>© 2026 Khaidir.</p>
++      <p>
++        © {new Date().getFullYear()} {profile.name}.
++      </p>
+ 
+       <div>
+-        <a href="https://github.com/MuhammadKhaidir">
+-          <img src="https://cdn.simpleicons.org/github/ffffff" alt="" className="footer-icon" />
+-          GitHub
+-        </a>
+-        <a href="#">
+-          <img src="https://cdn.simpleicons.org/linkedin/ffffff" alt="" className="footer-icon" />
+-          LinkedIn
+-        </a>
+-        <a href="https://www.instagram.com/m.khaiidir/">
+-          <img src="https://cdn.simpleicons.org/instagram/ffffff" alt="" className="footer-icon" />
+-          Instagram
+-        </a>
+-        <a href="https://wa.me/62895634304200" target="_blank" rel="noopener noreferrer">
+-          <img src="https://cdn.simpleicons.org/whatsapp/ffffff" alt="" className="footer-icon" />
+-          WhatsApp
+-        </a>
++        {SOCIALS.filter((s) => profile.links[s.key]).map((s) => {
++          const href = profile.links[s.key]
++          const external = /^https?:\/\//i.test(href)
++          return (
++            <a
++              key={s.key}
++              href={href}
++              {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
++              // "#" = link placeholder; jangan sampai router hash lempar ke Home
++              onClick={href === '#' ? (e) => e.preventDefault() : undefined}
++            >
++              <img
++                src={`https://cdn.simpleicons.org/${s.icon}/ffffff`}
++                alt=""
++                className="footer-icon"
++              />
++              {s.label}
++            </a>
++          )
++        })}
+       </div>
+     </footer>
+   )
+ }
+ 
+-export default Footer
+\ No newline at end of file
++export default Footer
+diff --git a/src/components/Home/CustomHero.css b/src/components/Home/CustomHero.css
+new file mode 100644
+index 0000000..e755de5
+--- /dev/null
++++ b/src/components/Home/CustomHero.css
+@@ -0,0 +1,89 @@
++.custom-hero {
++  min-height: 100vh;
++  padding: 120px 7% 80px;
++  display: grid;
++  grid-template-columns: 1fr;
++  align-items: center;
++  gap: 48px;
++  background: #000;
++  color: #fff;
++}
++
++.custom-hero.has-photo {
++  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
++}
++
++.custom-hero-hello {
++  margin: 0 0 12px;
++  color: #aaa;
++  font-size: 1.15rem;
++}
++
++.custom-hero h1 {
++  margin: 0;
++  font-size: clamp(48px, 9vw, 140px);
++  font-weight: 800;
++  line-height: 0.95;
++  letter-spacing: -0.03em;
++  overflow-wrap: anywhere;
++}
++
++.custom-hero-role {
++  margin: 24px 0 0;
++  color: #ccc;
++  font-size: clamp(18px, 2vw, 26px);
++}
++
++.custom-hero-actions {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 14px;
++  margin-top: 40px;
++}
++
++.custom-hero-btn {
++  padding: 14px 26px;
++  border: 1px solid #555;
++  color: #fff;
++  font-size: 14px;
++  transition:
++    background-color 0.25s ease,
++    color 0.25s ease;
++}
++
++.custom-hero-btn:hover {
++  background: #fff;
++  color: #000;
++}
++
++.custom-hero-btn.is-primary {
++  background: #fff;
++  border-color: #fff;
++  color: #000;
++}
++
++.custom-hero-btn.is-primary:hover {
++  background: #ddd;
++}
++
++.custom-hero-btn:focus-visible {
++  outline: 2px solid #fff;
++  outline-offset: 3px;
++}
++
++.custom-hero-photo {
++  justify-self: center;
++  width: 100%;
++  max-width: 460px;
++  max-height: 70vh;
++  object-fit: cover;
++  border: 1px solid #222;
++}
++
++@media (max-width: 800px) {
++  .custom-hero,
++  .custom-hero.has-photo {
++    grid-template-columns: 1fr;
++    padding: 110px 5% 60px;
++  }
++}
+diff --git a/src/components/Home/CustomHero.jsx b/src/components/Home/CustomHero.jsx
+new file mode 100644
+index 0000000..5e100d6
+--- /dev/null
++++ b/src/components/Home/CustomHero.jsx
+@@ -0,0 +1,31 @@
++import './CustomHero.css'
++import { useProfile } from '../../profile/profileContext'
++
++// Hero sederhana buat mode "Create yours" (hero asli pakai aset & animasi
++// karakter milik pemilik portofolio, jadi gak dipakai buat data orang lain).
++function CustomHero() {
++  const { profile } = useProfile()
++
++  return (
++    <section id="home" className={`custom-hero${profile.photo ? ' has-photo' : ''}`}>
++      <div className="custom-hero-text">
++        <p className="custom-hero-hello">Hello, I'm</p>
++        <h1>{profile.name}</h1>
++        {profile.role && <p className="custom-hero-role">{profile.role}</p>}
++
++        <div className="custom-hero-actions">
++          <a href="#/projects" className="custom-hero-btn is-primary">
++            Lihat project
++          </a>
++          <a href="#/contact" className="custom-hero-btn">
++            Kontak
++          </a>
++        </div>
++      </div>
++
++      {profile.photo && <img src={profile.photo} alt={profile.name} className="custom-hero-photo" />}
++    </section>
++  )
++}
++
++export default CustomHero
+diff --git a/src/components/Navbar/Navbar.css b/src/components/Navbar/Navbar.css
+index d92d6eb..fdc9f0c 100644
+--- a/src/components/Navbar/Navbar.css
++++ b/src/components/Navbar/Navbar.css
+@@ -19,6 +19,10 @@
+ }
+ 
+ .navbar-logo {
++  max-width: 42vw;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
+   color: #fff;
+   font-size: 20px;
+   font-weight: 800;
+diff --git a/src/components/Navbar/Navbar.jsx b/src/components/Navbar/Navbar.jsx
+index 4674f22..9168d00 100644
+--- a/src/components/Navbar/Navbar.jsx
++++ b/src/components/Navbar/Navbar.jsx
+@@ -1,16 +1,18 @@
+ import { useState } from 'react'
+ import './Navbar.css'
+ import { ROUTES, useRoute } from '../../router'
++import { useProfile } from '../../profile/profileContext'
+ 
+ function Navbar() {
+   const path = useRoute()
++  const { profile } = useProfile()
+   const [open, setOpen] = useState(false)
+   const close = () => setOpen(false)
+ 
+   return (
+     <nav className={`navbar${open ? ' is-open' : ''}`} aria-label="Navigasi utama">
+       <a href="#/" className="navbar-logo" onClick={close}>
+-        KHAIDIR.
++        {profile.name.toUpperCase()}.
+       </a>
+ 
+       <div className="navbar-links" id="navbar-links">
+diff --git a/src/components/PreviewBanner/PreviewBanner.css b/src/components/PreviewBanner/PreviewBanner.css
+new file mode 100644
+index 0000000..a0b3c2d
+--- /dev/null
++++ b/src/components/PreviewBanner/PreviewBanner.css
+@@ -0,0 +1,38 @@
++.preview-banner {
++  position: fixed;
++  left: 50%;
++  bottom: 16px;
++  transform: translateX(-50%);
++  z-index: 1100;
++  width: max-content;
++  max-width: calc(100% - 24px);
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  justify-content: center;
++  gap: 8px 14px;
++  padding: 10px 14px;
++  background: #fff;
++  color: #000;
++  font-size: 13px;
++  line-height: 1.4;
++  box-shadow: 0 6px 30px rgba(0, 0, 0, 0.45);
++}
++
++.preview-banner button {
++  padding: 8px 14px;
++  background: #000;
++  border: 1px solid #000;
++  color: #fff;
++  font: inherit;
++  cursor: pointer;
++}
++
++.preview-banner button:hover {
++  background: #333;
++}
++
++.preview-banner button:focus-visible {
++  outline: 2px solid #000;
++  outline-offset: 2px;
++}
+diff --git a/src/components/PreviewBanner/PreviewBanner.jsx b/src/components/PreviewBanner/PreviewBanner.jsx
+new file mode 100644
+index 0000000..80d0c78
+--- /dev/null
++++ b/src/components/PreviewBanner/PreviewBanner.jsx
+@@ -0,0 +1,27 @@
++import './PreviewBanner.css'
++import { useProfile } from '../../profile/profileContext'
++
++// Pengingat bahwa yang tampil data sementara + jalan keluar satu klik.
++function PreviewBanner() {
++  const { profile, resetProfile } = useProfile()
++  if (!profile.isCustom) return null
++
++  const back = () => {
++    resetProfile()
++    window.location.hash = '#/'
++  }
++
++  return (
++    <div className="preview-banner" role="status">
++      <span>
++        Pratinjau sementara: portofolio <strong>{profile.name}</strong>. Hilang kalau halaman
++        di-refresh atau ditutup.
++      </span>
++      <button type="button" onClick={back}>
++        Kembali ke asli
++      </button>
++    </div>
++  )
++}
++
++export default PreviewBanner
+diff --git a/src/components/Projects/Projects.jsx b/src/components/Projects/Projects.jsx
+index cb23286..666d1cd 100644
+--- a/src/components/Projects/Projects.jsx
++++ b/src/components/Projects/Projects.jsx
+@@ -1,32 +1,14 @@
+ import './Projects.css'
+-import pixelGameGif from '../../assets/2DGame.gif'
+-import Showcase from '../../assets/2DShowcase.png'
+-import GameWeb from '../../assets/2DGameWeb.png'
++import EmptySection from '../EmptySection'
++import { useProfile } from '../../profile/profileContext'
+ 
+ function Projects() {
+-  const projects = [
+-    {
+-      number: '01',
+-      title: '2D Pixel Game',
+-      description: 'A 2D medieval adventure game built with Java.',
+-      tags: ['Java', 'Game', 'Pixel Art'],
+-      image: pixelGameGif,
+-    },
+-    {
+-      number: '02',
+-      title: 'Showcase Website',
+-      description: 'A website to support my 2D game',
+-      tags: ['React', 'Node.js', 'AI'],
+-      image: GameWeb,
+-    },
+-    {
+-      number: '03',
+-      title: 'Portfolio Website',
+-      description: 'Personal portfolio showcasing my work and skills.',
+-      tags: ['React', 'Vite', 'CSS'],
+-      image: Showcase,
+-    },
+-  ]
++  const { profile } = useProfile()
++  const projects = profile.projects
++
++  if (projects.length === 0) {
++    return <EmptySection id="projects" className="projects section" number="03" title="Projects" />
++  }
+ 
+   return (
+     <section id="projects" className="projects section">
+diff --git a/src/components/Skills/Skills.jsx b/src/components/Skills/Skills.jsx
+index bc845ee..e6bc132 100644
+--- a/src/components/Skills/Skills.jsx
++++ b/src/components/Skills/Skills.jsx
+@@ -1,28 +1,7 @@
+ import { useEffect, useRef, useState } from 'react'
+ import './Skills.css'
+-
+-const skills = [
+-  {
+-    number: '01',
+-    title: 'Frontend',
+-    tags: ['HTML', 'CSS', 'JavaScript', 'React', 'Next.js'],
+-  },
+-  {
+-    number: '02',
+-    title: 'Backend',
+-    tags: ['Java', 'Node.js', 'PHP', 'Laravel'],
+-  },
+-  {
+-    number: '03',
+-    title: 'Database',
+-    tags: ['SQL', 'MySQL', 'MariaDB'],
+-  },
+-  {
+-    number: '04',
+-    title: 'Tools',
+-    tags: ['Git', 'GitHub', 'VS Code', 'Figma'],
+-  },
+-]
++import EmptySection from '../EmptySection'
++import { useProfile } from '../../profile/profileContext'
+ 
+ // How long the cover takes to fade out before the icons fade in (and vice
+ // versa). Keep this in sync with the opacity transition duration in
+@@ -81,6 +60,8 @@ function SkillIcon({ tag }) {
+ }
+ 
+ function Skills() {
++  const { profile } = useProfile()
++  const skills = profile.skills
+   const [openBook, setOpenBook] = useState(null) // which book is expanded
+   const [showIcons, setShowIcons] = useState(null) // which book's icons are visible
+   const timers = useRef({})
+@@ -131,6 +112,10 @@ function Skills() {
+     e.currentTarget.style.setProperty('--ry', '0deg')
+   }
+ 
++  if (skills.length === 0) {
++    return <EmptySection id="skills" className="skills section" number="02" title="Skills" />
++  }
++
+   return (
+     <section id="skills" className="skills section">
+       <div className="section-title">
+diff --git a/src/profile/ProfileProvider.jsx b/src/profile/ProfileProvider.jsx
+new file mode 100644
+index 0000000..48d000e
+--- /dev/null
++++ b/src/profile/ProfileProvider.jsx
+@@ -0,0 +1,36 @@
++import { useCallback, useMemo, useRef, useState } from 'react'
++import { ProfileContext } from './profileContext'
++import { DEFAULT_PROFILE } from './defaultProfile'
++import { createEmptyDraft, draftToProfile } from './draft'
++
++// Semua data "profil aktif" cuma hidup di memori. Sengaja gak ada
++// localStorage/server: refresh atau tutup tab = balik ke portofolio asli.
++export function ProfileProvider({ children }) {
++  const [profile, setProfile] = useState(DEFAULT_PROFILE)
++  const [draft, setDraft] = useState(createEmptyDraft)
++  const photoUrlRef = useRef(null)
++
++  const releasePhoto = () => {
++    if (photoUrlRef.current) URL.revokeObjectURL(photoUrlRef.current)
++    photoUrlRef.current = null
++  }
++
++  const applyDraft = useCallback((d) => {
++    releasePhoto()
++    const photoUrl = d.photoFile ? URL.createObjectURL(d.photoFile) : null
++    photoUrlRef.current = photoUrl
++    setProfile(draftToProfile(d, photoUrl))
++  }, [])
++
++  const resetProfile = useCallback(() => {
++    releasePhoto()
++    setProfile(DEFAULT_PROFILE)
++  }, [])
++
++  const value = useMemo(
++    () => ({ profile, draft, setDraft, applyDraft, resetProfile }),
++    [profile, draft, applyDraft, resetProfile],
++  )
++
++  return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>
++}
+diff --git a/src/profile/defaultProfile.js b/src/profile/defaultProfile.js
+new file mode 100644
+index 0000000..d3c7582
+--- /dev/null
++++ b/src/profile/defaultProfile.js
+@@ -0,0 +1,111 @@
++import pixelGameGif from '../assets/2DGame.gif'
++import showcaseImg from '../assets/2DShowcase.png'
++import gameWebImg from '../assets/2DGameWeb.png'
++import coreEditorImg from '../assets/CoreEditor.jpeg'
++import gdgImg from '../assets/GDG.png'
++import ptspImg from '../assets/PTSP.jpeg'
++import rriImg from '../assets/RRI.jpeg'
++import bemImg from '../assets/BEM.jpeg'
++
++// Data portofolio asli. Mode "Create yours" cuma menimpa ini di memori
++// (React state), jadi begitu halaman di-refresh/ditutup semuanya balik ke sini.
++export const DEFAULT_PROFILE = {
++  isCustom: false,
++  name: 'Khaidir',
++  role: '',
++  photo: null,
++  about: {
++    headline: 'I build digital\nexperiences.',
++    paragraphs: [
++      "I'm a student of Informatics Management who enjoys building websites, applications, and interactive digital experiences.",
++      "I'm currently focusing on game development, web development, backend systems, and building projects to improve my technical skills.",
++    ],
++  },
++  skills: [
++    { number: '01', title: 'Frontend', tags: ['HTML', 'CSS', 'JavaScript', 'React', 'Next.js'] },
++    { number: '02', title: 'Backend', tags: ['Java', 'Node.js', 'PHP', 'Laravel'] },
++    { number: '03', title: 'Database', tags: ['SQL', 'MySQL', 'MariaDB'] },
++    { number: '04', title: 'Tools', tags: ['Git', 'GitHub', 'VS Code', 'Figma'] },
++  ],
++  projects: [
++    {
++      number: '01',
++      title: '2D Pixel Game',
++      description: 'A 2D medieval adventure game built with Java.',
++      tags: ['Java', 'Game', 'Pixel Art'],
++      image: pixelGameGif,
++    },
++    {
++      number: '02',
++      title: 'Showcase Website',
++      description: 'A website to support my 2D game',
++      tags: ['React', 'Node.js', 'AI'],
++      image: gameWebImg,
++    },
++    {
++      number: '03',
++      title: 'Portfolio Website',
++      description: 'Personal portfolio showcasing my work and skills.',
++      tags: ['React', 'Vite', 'CSS'],
++      image: showcaseImg,
++    },
++  ],
++  experience: [
++    {
++      date: '2025 - Present',
++      title: 'Development',
++      company: '2D RPG Indie Game Developer',
++      description:
++        'Developing a 2D pixel-art RPG game using Java, focusing on gameplay systems, player mechanics, combat, NPC interactions, world exploration, inventory, save systems, and enemy behavior.',
++    },
++    {
++      date: '2026 - Present',
++      title: 'Organization',
++      company: 'BEM KM Fasilkom Unsri',
++      description: 'As a staff of Academic division',
++      image: bemImg,
++      imageAlt: 'BEM KM Fasilkom Unsri',
++      rotated: true,
++    },
++    {
++      date: '2026',
++      title: 'Internship',
++      company: 'DPMPTSP Kota Palembang',
++      description: 'Worked on information technology and web-related activities during internship.',
++      image: ptspImg,
++      imageAlt: 'DPMPTSP Kota Palembang',
++    },
++    {
++      date: '2025',
++      title: 'Community',
++      company: 'GDGoC Unsri',
++      description: 'As a member of public relation(out)',
++      image: gdgImg,
++      imageAlt: 'GDGoC Unsri',
++    },
++    {
++      date: '2023',
++      title: 'Internship',
++      company: 'Radio Republik Indonesia (RRI)',
++      description:
++        'Contributed to the development and maintenance of digital systems, assisted with technical tasks, and gained practical experience in applying software development skills within a professional environment.',
++      image: rriImg,
++      imageAlt: 'Radio Republik Indonesia',
++    },
++    {
++      date: '2022-2023',
++      title: 'Organization',
++      company: 'Core Editor SMKN1 Palembang',
++      description: 'Edit a lot of videos by using Adobe premiere pro.',
++      image: coreEditorImg,
++      imageAlt: 'Core Editor SMKN1 Palembang',
++    },
++  ],
++  contact: { email: 'your@email.com' },
++  links: {
++    github: 'https://github.com/MuhammadKhaidir',
++    linkedin: '#',
++    instagram: 'https://www.instagram.com/m.khaiidir/',
++    whatsapp: 'https://wa.me/62895634304200',
++  },
++}
+diff --git a/src/profile/draft.js b/src/profile/draft.js
+new file mode 100644
+index 0000000..584ce1c
+--- /dev/null
++++ b/src/profile/draft.js
+@@ -0,0 +1,82 @@
++// Isi form "Create yours". Disimpan di provider (bukan di komponen form) biar
++// gak hilang kalau pengunjung pindah halaman lalu balik lagi ke form.
++export const emptySkill = () => ({ title: '', tags: '' })
++export const emptyProject = () => ({ title: '', description: '', tags: '' })
++export const emptyExperience = () => ({ date: '', title: '', company: '', description: '' })
++
++export const createEmptyDraft = () => ({
++  name: '',
++  role: '',
++  photoFile: null,
++  headline: '',
++  about1: '',
++  about2: '',
++  skills: [emptySkill(), emptySkill()],
++  projects: [emptyProject()],
++  experience: [emptyExperience()],
++  email: '',
++  github: '',
++  linkedin: '',
++  instagram: '',
++  whatsapp: '',
++})
++
++const splitTags = (text) =>
++  text
++    .split(',')
++    .map((t) => t.trim())
++    .filter(Boolean)
++
++const pad = (n) => String(n).padStart(2, '0')
++
++const isUrl = (v) => /^https?:\/\//i.test(v)
++
++// Terima username ATAU URL penuh. Selain URL penuh, selalu dirakit ke domain
++// tetap, jadi input aneh (mis. "javascript:...") gak bisa jadi href.
++const toLink = (value, build) => {
++  const v = value.trim()
++  if (!v) return ''
++  return isUrl(v) ? v : build(v.replace(/^@/, ''))
++}
++
++export function draftToProfile(draft, photoUrl) {
++  const name = draft.name.trim()
++
++  return {
++    isCustom: true,
++    name,
++    role: draft.role.trim(),
++    photo: photoUrl,
++    about: {
++      headline: draft.headline.trim() || `Hi, I'm ${name}.`,
++      paragraphs: [draft.about1, draft.about2].map((p) => p.trim()).filter(Boolean),
++    },
++    skills: draft.skills
++      .filter((s) => s.title.trim())
++      .map((s, i) => ({ number: pad(i + 1), title: s.title.trim(), tags: splitTags(s.tags) })),
++    projects: draft.projects
++      .filter((p) => p.title.trim())
++      .map((p, i) => ({
++        number: pad(i + 1),
++        title: p.title.trim(),
++        description: p.description.trim(),
++        tags: splitTags(p.tags),
++        image: null,
++      })),
++    experience: draft.experience
++      .filter((x) => x.title.trim() || x.company.trim())
++      .map((x) => ({
++        date: x.date.trim(),
++        title: x.title.trim(),
++        company: x.company.trim(),
++        description: x.description.trim(),
++      })),
++    contact: { email: draft.email.trim() },
++    links: {
++      github: toLink(draft.github, (v) => `https://github.com/${v}`),
++      linkedin: toLink(draft.linkedin, (v) => `https://www.linkedin.com/in/${v}`),
++      instagram: toLink(draft.instagram, (v) => `https://www.instagram.com/${v}`),
++      whatsapp: toLink(draft.whatsapp, (v) => `https://wa.me/${v.replace(/\D/g, '')}`),
++    },
++  }
++}
+diff --git a/src/profile/profileContext.js b/src/profile/profileContext.js
+new file mode 100644
+index 0000000..c91b732
+--- /dev/null
++++ b/src/profile/profileContext.js
+@@ -0,0 +1,5 @@
++import { createContext, useContext } from 'react'
++
++export const ProfileContext = createContext(null)
++
++export const useProfile = () => useContext(ProfileContext)
+diff --git a/src/router.js b/src/router.js
+index 36af0c4..d267d48 100644
+--- a/src/router.js
++++ b/src/router.js
+@@ -10,6 +10,11 @@ export const ROUTES = [
+   { path: '/projects', label: 'Projects', desc: 'Game dan website yang sudah saya bangun.' },
+   { path: '/experience', label: 'Experience', desc: 'Magang, organisasi, dan komunitas.' },
+   { path: '/contact', label: 'Contact', desc: 'Punya proyek? Ayo ngobrol.' },
++  {
++    path: '/create',
++    label: 'Create Yours',
++    desc: 'Bikin portofolio versi kamu sendiri. Datanya sementara, hilang saat halaman ditutup.',
++  },
+ ]
+ 
+ const readPath = () => {

@@ -63,3 +63,8 @@
     gap: 40px;
   }
 }
+/* headline boleh multi-baris lewat "\n" (data asli & input pengunjung) */
+.about-content h3 {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

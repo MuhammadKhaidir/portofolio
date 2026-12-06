@@ -1,6 +1,10 @@
 import './About.css'
+import { useProfile } from '../../profile/profileContext'
 
 function About() {
+  const { profile } = useProfile()
+  const { headline, paragraphs } = profile.about
+
   return (
     <section id="about" className="about section">
       <div className="section-title">
@@ -9,22 +13,12 @@ function About() {
       </div>
 
       <div className="about-content">
-        <h3>
-          I build digital
-          <br />
-          experiences.
-        </h3>
+        <h3>{headline}</h3>
 
         <div className="about-text">
-          <p>
-            I'm a student of Informatics Management who enjoys building
-            websites, applications, and interactive digital experiences.
-          </p>
-
-          <p>
-            I'm currently focusing on game development, web development, backend systems,
-            and building projects to improve my technical skills.
-          </p>
+          {paragraphs.map((text, i) => (
+            <p key={i}>{text}</p>
+          ))}
         </div>
       </div>
     </section>

@@ -1,27 +1,43 @@
 import './Footer.css'
+import { useProfile } from '../../profile/profileContext'
+
+const SOCIALS = [
+  { key: 'github', label: 'GitHub', icon: 'github' },
+  { key: 'linkedin', label: 'LinkedIn', icon: 'linkedin' },
+  { key: 'instagram', label: 'Instagram', icon: 'instagram' },
+  { key: 'whatsapp', label: 'WhatsApp', icon: 'whatsapp' },
+]
 
 function Footer() {
+  const { profile } = useProfile()
+
   return (
     <footer className="footer">
-      <p>© 2026 Khaidir.</p>
+      <p>
+        © {new Date().getFullYear()} {profile.name}.
+      </p>
 
       <div>
-        <a href="https://github.com/MuhammadKhaidir">
-          <img src="https://cdn.simpleicons.org/github/ffffff" alt="" className="footer-icon" />
-          GitHub
-        </a>
-        <a href="#">
-          <img src="https://cdn.simpleicons.org/linkedin/ffffff" alt="" className="footer-icon" />
-          LinkedIn
-        </a>
-        <a href="https://www.instagram.com/m.khaiidir/">
-          <img src="https://cdn.simpleicons.org/instagram/ffffff" alt="" className="footer-icon" />
-          Instagram
-        </a>
-        <a href="https://wa.me/62895634304200" target="_blank" rel="noopener noreferrer">
-          <img src="https://cdn.simpleicons.org/whatsapp/ffffff" alt="" className="footer-icon" />
-          WhatsApp
-        </a>
+        {SOCIALS.filter((s) => profile.links[s.key]).map((s) => {
+          const href = profile.links[s.key]
+          const external = /^https?:\/\//i.test(href)
+          return (
+            <a
+              key={s.key}
+              href={href}
+              {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              // "#" = link placeholder; jangan sampai router hash lempar ke Home
+              onClick={href === '#' ? (e) => e.preventDefault() : undefined}
+            >
+              <img
+                src={`https://cdn.simpleicons.org/${s.icon}/ffffff`}
+                alt=""
+                className="footer-icon"
+              />
+              {s.label}
+            </a>
+          )
+        })}
       </div>
     </footer>
   )

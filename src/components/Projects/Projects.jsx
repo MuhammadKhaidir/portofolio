@@ -1,32 +1,14 @@
 import './Projects.css'
-import pixelGameGif from '../../assets/2DGame.gif'
-import Showcase from '../../assets/2DShowcase.png'
-import GameWeb from '../../assets/2DGameWeb.png'
+import EmptySection from '../EmptySection'
+import { useProfile } from '../../profile/profileContext'
 
 function Projects() {
-  const projects = [
-    {
-      number: '01',
-      title: '2D Pixel Game',
-      description: 'A 2D medieval adventure game built with Java.',
-      tags: ['Java', 'Game', 'Pixel Art'],
-      image: pixelGameGif,
-    },
-    {
-      number: '02',
-      title: 'Showcase Website',
-      description: 'A website to support my 2D game',
-      tags: ['React', 'Node.js', 'AI'],
-      image: GameWeb,
-    },
-    {
-      number: '03',
-      title: 'Portfolio Website',
-      description: 'Personal portfolio showcasing my work and skills.',
-      tags: ['React', 'Vite', 'CSS'],
-      image: Showcase,
-    },
-  ]
+  const { profile } = useProfile()
+  const projects = profile.projects
+
+  if (projects.length === 0) {
+    return <EmptySection id="projects" className="projects section" number="03" title="Projects" />
+  }
 
   return (
     <section id="projects" className="projects section">

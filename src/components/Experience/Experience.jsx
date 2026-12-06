@@ -1,10 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import './Experience.css'
-import coreEditorImg from '../../assets/CoreEditor.jpeg'
-import gdgImg from '../../assets/GDG.png'
-import ptspImg from '../../assets/PTSP.jpeg'
-import rriImg from '../../assets/RRI.jpeg'
-import bemImg from '../../assets/BEM.jpeg'
+import EmptySection from '../EmptySection'
+import { useProfile } from '../../profile/profileContext'
 
 function ExperienceItem({ date, title, company, description, image, imageAlt, rotated, onOpenLightbox }) {
   const [isOpen, setIsOpen] = useState(false)
@@ -49,6 +46,8 @@ function ExperienceItem({ date, title, company, description, image, imageAlt, ro
 }
 
 function Experience() {
+  const { profile } = useProfile()
+  const experience = profile.experience
   const [lightbox, setLightbox] = useState(null) // { src, alt, rotated }
 
   const openLightbox = useCallback((src, alt, rotated) => {
@@ -75,6 +74,10 @@ function Experience() {
     }
   }, [lightbox, closeLightbox])
 
+  if (experience.length === 0) {
+    return <EmptySection id="experience" className="experience section" number="04" title="Experience" />
+  }
+
   return (
     <section id="experience" className="experience section">
       <div className="section-title">
@@ -82,63 +85,9 @@ function Experience() {
         <h2>Experience</h2>
       </div>
 
-      <ExperienceItem
-        date="2025 - Present"
-        title="Development"
-        company="2D RPG Indie Game Developer"
-        description="Developing a 2D pixel-art RPG game using Java, focusing on gameplay systems, player mechanics, combat, NPC interactions, world exploration, inventory, save systems, and enemy behavior."
-      />
-
-      <ExperienceItem
-        date="2026 - Present"
-        title="Organization"
-        company="BEM KM Fasilkom Unsri"
-        description="As a staff of Academic division"
-        image={bemImg}
-        imageAlt="BEM KM Fasilkom Unsri"
-        rotated
-        onOpenLightbox={openLightbox}
-      />
-
-      <ExperienceItem
-        date="2026"
-        title="Internship"
-        company="DPMPTSP Kota Palembang"
-        description="Worked on information technology and web-related activities during internship."
-        image={ptspImg}
-        imageAlt="DPMPTSP Kota Palembang"
-        onOpenLightbox={openLightbox}
-      />
-
-      <ExperienceItem
-        date="2025"
-        title="Community"
-        company="GDGoC Unsri"
-        description="As a member of public relation(out)"
-        image={gdgImg}
-        imageAlt="GDGoC Unsri"
-        onOpenLightbox={openLightbox}
-      />
-
-      <ExperienceItem
-        date="2023"
-        title="Internship"
-        company="Radio Republik Indonesia (RRI)"
-        description="Contributed to the development and maintenance of digital systems, assisted with technical tasks, and gained practical experience in applying software development skills within a professional environment."
-        image={rriImg}
-        imageAlt="Radio Republik Indonesia"
-        onOpenLightbox={openLightbox}
-      />
-
-      <ExperienceItem
-        date="2022-2023"
-        title="Organization"
-        company="Core Editor SMKN1 Palembang"
-        description="Edit a lot of videos by using Adobe premiere pro."
-        image={coreEditorImg}
-        imageAlt="Core Editor SMKN1 Palembang"
-        onOpenLightbox={openLightbox}
-      />
+      {experience.map((item, i) => (
+        <ExperienceItem key={i} {...item} onOpenLightbox={openLightbox} />
+      ))}
 
       {lightbox && (
         <div

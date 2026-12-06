@@ -1,0 +1,38 @@
+.preview-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 1100;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  padding: 10px 14px;
+  background: #fff;
+  color: #000;
+  font-size: 13px;
+  line-height: 1.4;
+  box-shadow: 0 6px 30px rgba(0, 0, 0, 0.45);
+}
+
+.preview-banner button {
+  padding: 8px 14px;
+  background: #000;
+  border: 1px solid #000;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.preview-banner button:hover {
+  background: #333;
+}
+
+.preview-banner button:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}

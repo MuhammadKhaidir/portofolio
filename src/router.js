@@ -10,6 +10,11 @@ export const ROUTES = [
   { path: '/projects', label: 'Projects', desc: 'Game dan website yang sudah saya bangun.' },
   { path: '/experience', label: 'Experience', desc: 'Magang, organisasi, dan komunitas.' },
   { path: '/contact', label: 'Contact', desc: 'Punya proyek? Ayo ngobrol.' },
+  {
+    path: '/create',
+    label: 'Create Yours',
+    desc: 'Bikin portofolio versi kamu sendiri. Datanya sementara, hilang saat halaman ditutup.',
+  },
 ]
 
 const readPath = () => {

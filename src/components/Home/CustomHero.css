@@ -1,0 +1,89 @@
+.custom-hero {
+  min-height: 100vh;
+  padding: 120px 7% 80px;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  gap: 48px;
+  background: #000;
+  color: #fff;
+}
+
+.custom-hero.has-photo {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+}
+
+.custom-hero-hello {
+  margin: 0 0 12px;
+  color: #aaa;
+  font-size: 1.15rem;
+}
+
+.custom-hero h1 {
+  margin: 0;
+  font-size: clamp(48px, 9vw, 140px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.custom-hero-role {
+  margin: 24px 0 0;
+  color: #ccc;
+  font-size: clamp(18px, 2vw, 26px);
+}
+
+.custom-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 40px;
+}
+
+.custom-hero-btn {
+  padding: 14px 26px;
+  border: 1px solid #555;
+  color: #fff;
+  font-size: 14px;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.custom-hero-btn:hover {
+  background: #fff;
+  color: #000;
+}
+
+.custom-hero-btn.is-primary {
+  background: #fff;
+  border-color: #fff;
+  color: #000;
+}
+
+.custom-hero-btn.is-primary:hover {
+  background: #ddd;
+}
+
+.custom-hero-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.custom-hero-photo {
+  justify-self: center;
+  width: 100%;
+  max-width: 460px;
+  max-height: 70vh;
+  object-fit: cover;
+  border: 1px solid #222;
+}
+
+@media (max-width: 800px) {
+  .custom-hero,
+  .custom-hero.has-photo {
+    grid-template-columns: 1fr;
+    padding: 110px 5% 60px;
+  }
+}

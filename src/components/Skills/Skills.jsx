@@ -1,28 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import './Skills.css'
-
-const skills = [
-  {
-    number: '01',
-    title: 'Frontend',
-    tags: ['HTML', 'CSS', 'JavaScript', 'React', 'Next.js'],
-  },
-  {
-    number: '02',
-    title: 'Backend',
-    tags: ['Java', 'Node.js', 'PHP', 'Laravel'],
-  },
-  {
-    number: '03',
-    title: 'Database',
-    tags: ['SQL', 'MySQL', 'MariaDB'],
-  },
-  {
-    number: '04',
-    title: 'Tools',
-    tags: ['Git', 'GitHub', 'VS Code', 'Figma'],
-  },
-]
+import EmptySection from '../EmptySection'
+import { useProfile } from '../../profile/profileContext'
 
 // How long the cover takes to fade out before the icons fade in (and vice
 // versa). Keep this in sync with the opacity transition duration in
@@ -81,6 +60,8 @@ function SkillIcon({ tag }) {
 }
 
 function Skills() {
+  const { profile } = useProfile()
+  const skills = profile.skills
   const [openBook, setOpenBook] = useState(null) // which book is expanded
   const [showIcons, setShowIcons] = useState(null) // which book's icons are visible
   const timers = useRef({})
@@ -129,6 +110,10 @@ function Skills() {
   const handlePointerLeave = (e) => {
     e.currentTarget.style.setProperty('--rx', '0deg')
     e.currentTarget.style.setProperty('--ry', '0deg')
+  }
+
+  if (skills.length === 0) {
+    return <EmptySection id="skills" className="skills section" number="02" title="Skills" />
   }
 
   return (

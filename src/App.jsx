@@ -7,29 +7,41 @@ import Skills from './components/Skills/Skills'
 import Projects from './components/Projects/Projects'
 import Experience from './components/Experience/Experience'
 import Contact from './components/Contact/Contact'
+import Create from './components/Create/Create'
+import CustomHero from './components/Home/CustomHero'
+import PreviewBanner from './components/PreviewBanner/PreviewBanner'
+import { ProfileProvider } from './profile/ProfileProvider'
+import { useProfile } from './profile/profileContext'
 import Footer from './components/Footer/Footer'
 import { ROUTES, useRoute } from './router'
 
 import './App.css'
 
-const PAGES = {
-  '/': () => (
+function Home() {
+  const { profile } = useProfile()
+
+  return (
     <>
-      <Hero />
+      {profile.isCustom ? <CustomHero /> : <Hero />}
       <HomeLinks />
     </>
-  ),
+  )
+}
+
+const PAGES = {
+  '/': Home,
   '/about': About,
   '/skills': Skills,
   '/projects': Projects,
   '/experience': Experience,
   '/contact': Contact,
+  '/create': Create,
 }
 
-const SITE_TITLE = 'portfolio khaidir'
-
-function App() {
+function Site() {
   const path = useRoute()
+  const { profile } = useProfile()
+  const siteTitle = `portfolio ${profile.name.toLowerCase()}`
   const Page = PAGES[path]
   const slug = path === '/' ? 'home' : path.slice(1)
 
@@ -37,8 +49,8 @@ function App() {
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
     const route = ROUTES.find((r) => r.path === path)
-    document.title = path === '/' ? SITE_TITLE : `${route.label} | ${SITE_TITLE}`
-  }, [path])
+    document.title = path === '/' ? siteTitle : `${route.label} | ${siteTitle}`
+  }, [path, siteTitle])
 
   return (
     <>
@@ -47,7 +59,16 @@ function App() {
         <Page />
       </main>
       <Footer />
+      <PreviewBanner />
     </>
+  )
+}
+
+function App() {
+  return (
+    <ProfileProvider>
+      <Site />
+    </ProfileProvider>
   )
 }
 
